@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Evaluación Sesión 1 — Dazon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--blue:#1D4ED8;--green:#16A34A;--red:#DC2626;--gold:#F59E0B;--dark:#0D0D1A;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F2F5;min-height:100vh;}
+
+/* HEADER */
+.hdr{background:var(--dark);color:#fff;padding:16px 20px 14px;text-align:center;}
+.hdr h1{font-size:17px;font-weight:800;letter-spacing:-.3px;}
+.hdr p{font-size:12px;color:rgba(255,255,255,.5);margin-top:3px;}
+
+/* PROGRESS */
+.prog-wrap{background:#1e1e2e;padding:10px 20px;}
+.prog-bar{background:rgba(255,255,255,.1);border-radius:99px;height:5px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--blue),#60A5FA);height:100%;border-radius:99px;transition:width .4s ease;}
+.prog-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-top:5px;text-align:right;}
+
+/* CARD */
+.card{max-width:520px;margin:16px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08);}
+.q-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);padding:14px 18px 0;}
+.q-text{font-size:16px;font-weight:700;color:#111;padding:10px 18px 16px;line-height:1.45;}
+.opts{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;}
+.opt{background:#F8F9FA;border:2px solid transparent;border-radius:10px;padding:13px 14px;font-size:14px;cursor:pointer;text-align:left;width:100%;transition:all .15s;display:flex;align-items:center;gap:10px;color:#222;}
+.opt:active{transform:scale(.98);}
+.opt.selected{border-color:var(--blue);background:#EFF6FF;}
+.opt.correct{border-color:var(--green);background:#F0FDF4;color:#166534;}
+.opt.wrong{border-color:var(--red);background:#FEF2F2;color:#991B1B;}
+.opt-ltr{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.opt.correct .opt-ltr{background:var(--green);color:#fff;}
+.opt.wrong .opt-ltr{background:var(--red);color:#fff;}
+
+/* FEEDBACK */
+.fb{margin:0 14px 4px;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.5;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:#F0FDF4;color:#166534;border-left:3px solid var(--green);}
+.fb.err{background:#FEF2F2;color:#7F1D1D;border-left:3px solid var(--red);}
+
+/* NEXT BTN */
+.next-wrap{padding:10px 14px 16px;}
+.btn-next{width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;display:none;}
+.btn-next.show{display:block;}
+.btn-next:active{opacity:.85;}
+
+/* RESULTS */
+#results{display:none;max-width:520px;margin:16px auto;}
+.res-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08);}
+.res-head{background:var(--dark);color:#fff;padding:24px 20px;text-align:center;}
+.res-score{font-size:52px;font-weight:900;line-height:1;}
+.res-lbl{font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;}
+.res-msg{font-size:16px;font-weight:700;margin-top:12px;}
+.res-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px;}
+.res-body{padding:20px;}
+.res-area{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0;}
+.res-area:last-child{border-bottom:none;}
+.res-ico{font-size:20px;}
+.res-nm{flex:1;font-size:14px;font-weight:600;}
+.res-sc{font-size:16px;font-weight:800;}
+.btn-retry{width:100%;background:var(--dark);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;}
+
+/* REVIEW */
+#review{max-width:520px;margin:0 auto 32px;}
+.rev-item{background:#fff;border-radius:12px;margin:10px 14px;padding:14px;font-size:13px;line-height:1.5;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.rev-q{font-weight:700;color:#111;margin-bottom:6px;}
+.rev-ok{color:var(--green);}
+.rev-err{color:var(--red);}
+.rev-correct{color:var(--green);font-size:12px;margin-top:4px;}
+
+/* NAME FORM */
+#name-screen{max-width:520px;margin:40px auto 0;padding:0 16px;}
+.name-card{background:#fff;border-radius:16px;padding:28px 20px;box-shadow:0 2px 16px rgba(0,0,0,.08);text-align:center;}
+.name-card h2{font-size:20px;font-weight:800;margin-bottom:6px;}
+.name-card p{font-size:13px;color:#888;margin-bottom:20px;}
+.name-card input{width:100%;border:2px solid #e0e0e0;border-radius:10px;padding:13px 14px;font-size:16px;outline:none;}
+.name-card input:focus{border-color:var(--blue);}
+.btn-start{width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;}
+
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Evaluación — Sesión 1</h1>
+  <p>Dazon Comercial · 3 de julio 2026</p>
+</div>
+
+<!-- NAME SCREEN -->
+<div id="name-screen">
+  <div class="name-card">
+    <h2>¡Bienvenido!</h2>
+    <p>Ingresa tu nombre para comenzar la evaluación de 10 preguntas.</p>
+    <input type="text" id="name-input" placeholder="Tu nombre completo" autocomplete="off" autocorrect="off">
+    <button class="btn-start" onclick="startQuiz()">Comenzar →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" style="display:none;">
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">1 de 10</div>
+  </div>
+  <div id="q-container"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="res-card">
+    <div class="res-head">
+      <div class="res-score" id="res-score">—</div>
+      <div class="res-lbl">de 10 correctas</div>
+      <div class="res-msg" id="res-msg">—</div>
+      <div class="res-sub" id="res-sub">—</div>
+    </div>
+    <div class="res-body">
+      <div class="res-area"><span class="res-ico">🏪</span><span class="res-nm">Productos &amp; Modelo B2B</span><span class="res-sc" id="ra0">—</span></div>
+      <div class="res-area"><span class="res-ico">🔢</span><span class="res-nm">ABCD &amp; Comisiones</span><span class="res-sc" id="ra1">—</span></div>
+      <div class="res-area"><span class="res-ico">📋</span><span class="res-nm">Formatos &amp; Proceso</span><span class="res-sc" id="ra2">—</span></div>
+      <button class="btn-retry" onclick="retryQuiz()">🔄 Repetir evaluación</button>
+    </div>
+  </div>
+  <div id="review"></div>
+</div>
+
+<script>
+const Qs=[
+  {q:'¿Cuál describe mejor el modelo de ventas de Dazon?',opts:['Venta directa al usuario final del motocarro','B2B y B2B2C — vendemos al distribuidor o taller que revende o usa en su servicio','Solo mayoreo con pedido mínimo de $100K','Tienda en línea para consumidores finales'],ans:1,cat:0,fb:'Dazon vende a intermediarios: distribuidores, talleres y refaccionarias. Ellos atienden al usuario final.'},
+  {q:'¿Qué productos vende LPA — Los Pérez y Amigos?',opts:['Refacciones para motocicletas de todas las marcas','Motocarros 200CC y 300CC — vehículos de trabajo de 3 ruedas con caja de carga','Llantas y aceites para moto y ATV','ATVs y vehículos todo terreno'],ans:1,cat:0,fb:'LPA vende motocarros 200CC y 300CC. Las refacciones son el negocio de JAV.'},
+  {q:'Un taller mecánico compra refacciones de JAV para usarlas en sus reparaciones. ¿Qué tipo de cliente es?',opts:['B2C — usuario final del producto','B2B/B2B2C — compra para operar su propio servicio de reparación','Prospecto sin clasificar','Cliente estratégico nivel A automáticamente'],ans:1,cat:0,fb:'B2B (o B2B2C): el taller compra a Dazon para prestar un servicio a sus propios clientes.'},
+  {q:'¿Hasta qué monto llega un Tramo 1 (T1) y quién lo autoriza?',opts:['Hasta \$100K — Supervisor de Ventas + Martín','Hasta \$300K — Marco (Gerente de Ventas) + Martín','Hasta \$1M — Peter (Director Comercial) + Martín','Solo Dirección General puede autorizar T1'],ans:1,cat:1,fb:'T1 = \$100K a \$300K. Lo autoriza Marco (Gerente de Ventas) junto con Martín. Requiere DAZ-ACU-CRE-01 + pagaré.'},
+  {q:'Un cliente nivel C de JAV tuvo venta de $80K pero solo se cobró $60K este mes. ¿Cuánto es la comisión?',opts:['$2,000 — 2.5% del total vendido','$1,500 — 2.5% de $60,000 cobrado','$1,200 — 2.0% de $60,000','$2,500'],ans:1,cat:1,fb:'2.5% × $60,000 cobrados = $1,500. La comisión siempre es sobre lo cobrado, no sobre la venta.'},
+  {q:'Un vendedor LPA vendió 6 motocarros, cobró $180K, con 2 clientes nuevos nivel D. ¿Cuánto gana?',opts:['$2,700 — solo comisión base','$5,700 — base + 2 bonos D','$10,700 — base + bonos D + bono meta 5+','$9,000'],ans:2,cat:1,fb:'Base: 1.5% × $180K = $2,700 · Bono D: 2 × $1,500 = $3,000 · Meta 5+: $5,000. Total = $10,700.'},
+  {q:'¿Para qué sirve el FMT-01?',opts:['Checklist de documentos para crédito','Solicitud formal de crédito firmada por el cliente','Formulario de información comercial que se llena en la primera visita','Contrato de distribución exclusiva'],ans:2,cat:2,fb:'FMT-01 = Formulario de Información Comercial. Primera visita, con el cliente presente, termina con firma.'},
+  {q:'Una Persona Física en RESICO quiere crédito. ¿Qué documentos fiscales necesita entregar?',opts:['CSF vigente + 3 declaraciones fiscales mensuales','Solo la CSF vigente — PF en RESICO no requiere declaraciones','3 declaraciones anuales + CSF','Ningún documento fiscal'],ans:1,cat:2,fb:'PF en RESICO: la CSF vigente es suficiente. Solo PM requiere además las 3 últimas declaraciones mensuales.'},
+  {q:'¿Quién gestiona el proceso de SOL-CRE-01 vía Wetrust?',opts:['El vendedor lo llena y envía directamente al cliente','Marco lo prepara sin intervención de Cumplimiento','El propio cliente lo descarga del portal de Dazon','Kawiil (Cumplimiento) lo prepara — Marco y Martín lo revisan'],ans:3,cat:2,fb:'Kawiil (Coordinación de Cumplimiento) prepara el sobre de Wetrust con el contrato y pagaré. Marco y Martín lo revisan antes de enviarlo al cliente.'},
+  {q:'¿Cuándo se activa la comisión del vendedor?',opts:['Al firmar el contrato de venta','Al entregar el producto al cliente','Cuando el cliente paga efectivamente — cobro real','Al emitir la factura correspondiente'],ans:2,cat:1,fb:'La comisión se devenga sobre el monto cobrado. Sin cobro: sin comisión. Por eso el seguimiento de cartera es parte del trabajo.'},
+];
+const catNames=['Productos & Modelo B2B','ABCD & Comisiones','Formatos & Proceso'];
+let qIdx=0, answers=[], userName='', answered=false;
+
+function startQuiz(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){document.getElementById('name-input').focus();return;}
+  userName=n;
+  document.getElementById('name-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  renderQ();
+}
+
+function renderQ(){
+  if(qIdx>=Qs.length){showResults();return;}
+  answered=false;
+  const q=Qs[qIdx];
+  const pct=((qIdx)/Qs.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-lbl').textContent=(qIdx+1)+' de '+Qs.length;
+  const letters=['A','B','C','D'];
+  const optsHtml=q.opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="selectAns(${i})"><span class="opt-ltr">${letters[i]}</span>${o}</button>`).join('');
+  document.getElementById('q-container').innerHTML=`
+    <div class="card">
+      <div class="q-cat">${catNames[q.cat]}</div>
+      <div class="q-text">Pregunta ${qIdx+1}: ${q.q}</div>
+      <div class="opts">${optsHtml}</div>
+      <div class="fb" id="fb"></div>
+      <div class="next-wrap"><button class="btn-next" id="btn-next" onclick="nextQ()">${qIdx<Qs.length-1?'Siguiente →':'Ver mis resultados'}</button></div>
+    </div>`;
+}
+
+function selectAns(i){
+  if(answered)return;
+  answered=true;
+  const q=Qs[qIdx];
+  const ok=(i===q.ans);
+  answers.push({ok,cat:q.cat,chosen:i,correct:q.ans,q:q.q,opts:q.opts,fb:q.fb});
+  for(let j=0;j<q.opts.length;j++){
+    const el=document.getElementById('opt'+j);
+    if(j===q.ans)el.classList.add('correct');
+    else if(j===i&&!ok)el.classList.add('wrong');
+  }
+  const fb=document.getElementById('fb');
+  fb.textContent=(ok?'✅ ':'❌ ')+q.fb;
+  fb.className='fb show '+(ok?'ok':'err');
+  const btn=document.getElementById('btn-next');
+  btn.className='btn-next show';
+  btn.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function nextQ(){qIdx++;renderQ();window.scrollTo(0,0);}
+
+function showResults(){
+  document.getElementById('quiz-screen').style.display='none';
+  document.getElementById('results').style.display='block';
+  const ok=answers.filter(a=>a.ok).length;
+  const pct=Math.round(ok/answers.length*100);
+  document.getElementById('res-score').textContent=ok+'/'+answers.length;
+  const msgs=pct>=90?['🏆 Excelente','Dominas el material — listo para la Sesión 2.']:
+             pct>=70?['👍 Buen trabajo','Repasa las preguntas incorrectas.']:
+             ['📚 Necesitas repasar','Vuelve a revisar las secciones con errores.'];
+  document.getElementById('res-msg').textContent=msgs[0];
+  document.getElementById('res-sub').textContent=msgs[1];
+  [0,1,2].forEach(cat=>{
+    const cA=answers.filter(a=>a.cat===cat),cOk=cA.filter(a=>a.ok).length;
+    const el=document.getElementById('ra'+cat);
+    el.textContent=cA.length?cOk+'/'+cA.length:'—';
+    el.style.color=!cA.length?'#888':cOk/cA.length>=.8?'var(--green)':cOk/cA.length>=.6?'var(--gold)':'var(--red)';
+  });
+  // Review
+  const rev=document.getElementById('review');
+  rev.innerHTML='<div style="font-size:13px;font-weight:700;color:#888;padding:16px 14px 4px;">Repaso de respuestas:</div>'+
+    answers.map((a,i)=>`<div class="rev-item">
+      <div class="rev-q">P${i+1}: ${a.q}</div>
+      ${a.ok?'<div class="rev-ok">✅ Correcto</div>':
+        `<div class="rev-err">❌ Tu respuesta: ${a.opts[a.chosen]}</div>
+         <div class="rev-correct">✅ Correcta: ${a.opts[a.correct]}</div>`}
+      <div style="font-size:11px;color:#888;margin-top:4px;">${a.fb}</div>
+    </div>`).join('');
+  window.scrollTo(0,0);
+}
+
+function retryQuiz(){
+  qIdx=0;answers=[];answered=false;
+  document.getElementById('results').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  renderQ();window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
