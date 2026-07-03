@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Resultados — Dazon Sesión 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--blue:#1D4ED8;--green:#16A34A;--red:#DC2626;--gold:#F59E0B;--dark:#0D0D1A;--dark2:#12122a;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dark);color:#fff;min-height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+.hdr{background:var(--dark2);border-bottom:1px solid rgba(255,255,255,.08);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-brand{display:flex;align-items:center;gap:12px;}
+.hdr-logo{width:38px;height:38px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;}
+.hdr-title{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:20px;}
+.stat-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 16px;text-align:center;}
+.stat-num{font-size:22px;font-weight:900;color:var(--gold);}
+.stat-lbl{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;text-transform:uppercase;letter-spacing:.6px;}
+.refresh-btn{background:rgba(29,78,216,.2);border:1px solid rgba(29,78,216,.4);color:#93c5fd;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;}
+.refresh-btn:hover{background:rgba(29,78,216,.35);}
+
+/* COUNTDOWN */
+.countdown{font-size:11px;color:rgba(255,255,255,.3);text-align:right;}
+
+/* MAIN */
+.main{flex:1;padding:24px 32px;display:flex;flex-direction:column;gap:20px;overflow:auto;}
+
+/* PODIUM */
+.podium-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.podium-card{border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,255,255,.08);}
+.podium-card.gold{background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.05));border-color:rgba(245,158,11,.4);}
+.podium-card.silver{background:linear-gradient(135deg,rgba(148,163,184,.15),rgba(148,163,184,.03));border-color:rgba(148,163,184,.3);}
+.podium-card.bronze{background:linear-gradient(135deg,rgba(180,83,9,.15),rgba(180,83,9,.03));border-color:rgba(180,83,9,.3);}
+.podium-medal{font-size:28px;margin-bottom:6px;}
+.podium-name{font-size:16px;font-weight:700;color:#fff;}
+.podium-score{font-size:32px;font-weight:900;margin:4px 0;}
+.podium-card.gold .podium-score{color:var(--gold);}
+.podium-card.silver .podium-score{color:#94a3b8;}
+.podium-card.bronze .podium-score{color:#b45309;}
+.podium-pct{font-size:12px;color:rgba(255,255,255,.4);}
+
+/* TABLE */
+.tbl-wrap{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;}
+.tbl-hdr{background:rgba(255,255,255,.05);padding:12px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);display:grid;grid-template-columns:48px 1fr 90px 90px 90px 90px;gap:8px;align-items:center;}
+.tbl-row{padding:13px 20px;border-top:1px solid rgba(255,255,255,.04);display:grid;grid-template-columns:48px 1fr 90px 90px 90px 90px;gap:8px;align-items:center;transition:background .15s;}
+.tbl-row:hover{background:rgba(255,255,255,.03);}
+.rank{font-size:14px;font-weight:800;color:rgba(255,255,255,.3);}
+.rank.top{color:var(--gold);}
+.pname{font-size:14px;font-weight:600;}
+.pscore{font-size:16px;font-weight:800;text-align:center;}
+.score-green{color:var(--green);}
+.score-gold{color:var(--gold);}
+.score-red{color:var(--red);}
+.cat-mini{font-size:12px;text-align:center;color:rgba(255,255,255,.5);}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
+.badge-ex{background:rgba(22,163,74,.15);color:#86efac;border:1px solid rgba(22,163,74,.3);}
+.badge-ok{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3);}
+.badge-lo{background:rgba(220,38,38,.15);color:#fca5a5;border:1px solid rgba(220,38,38,.3);}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:rgba(255,255,255,.3);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.empty-sub{font-size:13px;}
+
+/* LIVE PULSE */
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac;}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* CAT LABELS */
+.cat-labels{display:flex;gap:8px;margin-bottom:4px;font-size:10px;color:rgba(255,255,255,.35);justify-content:flex-end;}
+
+/* FOOTER */
+.ftr{padding:10px 32px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,.25);flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">D</div>
+    <div>
+      <div class="hdr-title">Dashboard Resultados</div>
+      <div class="hdr-sub">Sesión 1 · Capacitación Comercial · 3 julio 2026</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="stat-chip">
+      <div class="stat-num" id="cnt-total">0</div>
+      <div class="stat-lbl">Evaluados</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-num" id="cnt-avg">—</div>
+      <div class="stat-lbl">Promedio</div>
+    </div>
+    <div>
+      <button class="refresh-btn" onclick="loadData()">⟳ Actualizar</button>
+      <div class="countdown" id="countdown">Actualiza en 30s</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- PODIUM -->
+  <div class="podium-wrap" id="podium" style="display:none;"></div>
+
+  <!-- LIVE INDICATOR -->
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div class="live"><span class="live-dot"></span>Resultados en vivo</div>
+    <div class="cat-labels">
+      <span>🏪 B2B</span>
+      <span>🔢 ABCD</span>
+      <span>📋 Proc</span>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tbl-wrap">
+    <div class="tbl-hdr">
+      <span>#</span>
+      <span>Nombre</span>
+      <span style="text-align:center;">Puntuación</span>
+      <span style="text-align:center;">🏪 B2B</span>
+      <span style="text-align:center;">🔢 ABCD</span>
+      <span style="text-align:center;">📋 Proc</span>
+    </div>
+    <div id="tbl-body">
+      <div class="empty">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">Esperando resultados</div>
+        <div class="empty-sub">Los vendedores aún no han enviado su evaluación</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ftr">
+  <span>Dazon Comercial · Capacitación Ventas</span>
+  <span id="last-update">—</span>
+</div>
+
+<script>
+// ══ CONFIGURACIÓN ══════════════════════════════════
+// Reemplaza esta URL con la URL de tu Google Apps Script desplegado
+const BACKEND_URL = 'APPS_SCRIPT_URL_AQUI';
+
+// Datos de prueba (se usan si no hay backend configurado)
+const DEMO_DATA = [];
+
+let countdown = 30;
+let timer;
+
+function fmt(n){ return n!==null&&n!==undefined ? String(n) : '—'; }
+
+function scoreColor(ok, total){
+  if(!total) return '';
+  const p = ok/total;
+  return p>=0.8 ? 'score-green' : p>=0.6 ? 'score-gold' : 'score-red';
+}
+
+function badge(ok, total){
+  if(!total) return '';
+  const p = ok/total;
+  if(p>=0.9) return '<span class="badge badge-ex">Excelente</span>';
+  if(p>=0.7) return '<span class="badge badge-ok">Bien</span>';
+  return '<span class="badge badge-lo">Repasar</span>';
+}
+
+function renderTable(rows){
+  const sorted = [...rows].sort((a,b)=>b.score-a.score);
+
+  // Podium (top 3)
+  const podium = document.getElementById('podium');
+  if(sorted.length>=1){
+    podium.style.display = 'grid';
+    const medals = ['🥇','🥈','🥉'];
+    const cls = ['gold','silver','bronze'];
+    // Reorder: 2nd, 1st, 3rd for visual podium
+    const order = sorted.length>=3 ? [sorted[1],sorted[0],sorted[2]] : sorted.length==2 ? [null,sorted[0],sorted[1]] : [null,sorted[0],null];
+    const clsOrder = sorted.length>=3 ? ['silver','gold','bronze'] : sorted.length==2 ? ['','gold','silver'] : ['','gold',''];
+    const medOrder = sorted.length>=3 ? ['🥈','🥇','🥉'] : sorted.length==2 ? ['','🥇','🥈'] : ['','🥇',''];
+    podium.innerHTML = order.map((p,i)=>p?`
+      <div class="podium-card ${clsOrder[i]}">
+        <div class="podium-medal">${medOrder[i]}</div>
+        <div class="podium-name">${p.name}</div>
+        <div class="podium-score">${p.score}/${p.total}</div>
+        <div class="podium-pct">${Math.round(p.score/p.total*100)}%</div>
+      </div>` : '<div></div>').join('');
+  } else {
+    podium.style.display = 'none';
+  }
+
+  // Table
+  const body = document.getElementById('tbl-body');
+  if(!sorted.length){
+    body.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Esperando resultados</div><div class="empty-sub">Los vendedores aún no han enviado su evaluación</div></div>`;
+    return;
+  }
+  body.innerHTML = sorted.map((r,i)=>`
+    <div class="tbl-row">
+      <span class="rank${i<3?' top':''}">${i+1}</span>
+      <span class="pname">${r.name} ${badge(r.score,r.total)}</span>
+      <span class="pscore ${scoreColor(r.score,r.total)}">${r.score}/${r.total}</span>
+      <span class="cat-mini">${fmt(r.cat0)}/3</span>
+      <span class="cat-mini">${fmt(r.cat1)}/4</span>
+      <span class="cat-mini">${fmt(r.cat2)}/3</span>
+    </div>`).join('');
+
+  // Stats
+  document.getElementById('cnt-total').textContent = rows.length;
+  const avg = Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length*10)/10;
+  document.getElementById('cnt-avg').textContent = avg+'/10';
+}
+
+function loadData(){
+  document.getElementById('last-update').textContent = 'Actualizando...';
+
+  if(!BACKEND_URL || BACKEND_URL==='APPS_SCRIPT_URL_AQUI'){
+    // Modo demo
+    renderTable(DEMO_DATA);
+    document.getElementById('last-update').textContent = 'Modo demo — configura el backend';
+    resetCountdown();
+    return;
+  }
+
+  fetch(BACKEND_URL)
+    .then(r=>r.json())
+    .then(data=>{
+      // data es un array de objetos {name,score,total,cat0,cat1,cat2,pct}
+      // El primer elemento puede ser el header si viene del Sheet — filtrarlo
+      const rows = data.filter(r=>typeof r.score==='number'||!isNaN(parseInt(r.score)));
+      const parsed = rows.map(r=>({
+        name: String(r.name||''),
+        score: parseInt(r.score)||0,
+        total: parseInt(r.total)||10,
+        cat0: parseInt(r.cat0)||0,
+        cat1: parseInt(r.cat1)||0,
+        cat2: parseInt(r.cat2)||0,
+        pct: parseInt(r.pct)||0
+      })).filter(r=>r.name);
+      renderTable(parsed);
+      document.getElementById('last-update').textContent = 'Actualizado: '+new Date().toLocaleTimeString('es-MX');
+    })
+    .catch(()=>{
+      document.getElementById('last-update').textContent = 'Error de conexión — reintentando...';
+    });
+  resetCountdown();
+}
+
+function resetCountdown(){
+  clearInterval(timer);
+  countdown=30;
+  timer=setInterval(()=>{
+    countdown--;
+    document.getElementById('countdown').textContent='Actualiza en '+countdown+'s';
+    if(countdown<=0){loadData();}
+  },1000);
+}
+
+loadData();
+</script>
+</body>
+</html>
